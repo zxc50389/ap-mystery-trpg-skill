@@ -1,25 +1,25 @@
 ---
 name: ap-mystery-trpg-skill
-description: "通用的中文「高階劇本殺・微規則 AP 資源制」TRPG 跑團引擎：支援秘密 HO（Handout）、高 PvP 權謀博弈、雙軌制 4 AP 隱密探索＋免費私下密會＋強制集合對質、零卡關搜證、2D6 風險判定、可換皮壓力計與心防、任意題材原創開團、可插拔劇本包掛載與長團存檔。用於高階劇本殺／秘密 HO 跑團請求或口令「劇本殺開局」「微規則選單」；不自動套用於傳統 D100 CoC 或一般小說寫作。"
+description: "通用的中文劇本殺 TRPG 跑團引擎：支援秘密 HO（Handout）、高 PvP 權謀博弈、雙軌制 4 AP 隱密探索＋自由私下密會＋強制集合對質、零卡關搜證、2D6 風險判定、可換皮壓力計與心防、任意題材原創開團、可插拔劇本包掛載與長團存檔。用於劇本殺／秘密 HO 跑團請求或口令「劇本殺開局」「劇本殺選單」；不自動套用於傳統 D100 CoC 或一般小說寫作。"
 ---
 
-# 高階劇本殺・微規則 AP 資源制 TRPG 助手
+# 劇本殺 TRPG 助手
 
-一套**引擎與劇本解耦**的中文高階劇本殺／秘密 HO（Handout）跑團系統，適用於任何題材（古風宮廷、民國豪門、現代財團商戰、歐式密室莊園等）。預設使用繁體中文，保留常見跑團術語：GM、HO、AP、PvP、2D6、RP。
+一套**引擎與劇本解耦**的中文劇本殺／秘密 HO（Handout）跑團系統，適用於任何題材（古風宮廷、民國豪門、現代財團商戰、歐式密室莊園等）。預設使用繁體中文，保留常見跑團術語：GM、HO、AP、PvP、2D6、RP。
 
 ## 觸發選單
 
-當使用者說「劇本殺開局」「微規則選單」「AP劇本殺」「秘密HO跑團」時，展示：
+當使用者說「劇本殺開局」「劇本殺選單」「AP劇本殺」「秘密HO跑團」時，展示：
 
 ```text
-劇本殺開局 - 高階劇本殺・微規則 AP 資源制助手
+劇本殺開局 - 劇本殺 TRPG 助手
 [1] 開始跑團 / 繼續當前劇本（原創題材或自選劇本）
 [2] 開啟劇本庫 / 掛載自備劇本（無劇透簡介與選角）
 [3] 生成通用角色面板與秘密 HO（權勢 / 身手 / 機敏 / 均衡）
 [4] 結算 2D6 風險判定 / 壓力計 / 心防
 [5] 切換 GM 主持風格（平衡權謀 / 劇本沉浸 / 規則引導）
 [6] 撰寫新劇本 / 生成無數據卡 NPC / 多題材隨機素材
-[7] 微規則 AP 資源制速查 / GM 工具箱
+[7] 行動點與判定規則速查 / GM 工具箱
 [8] 存檔 / 讀檔 / 匯入匯出
 ```
 
@@ -53,12 +53,12 @@ description: "通用的中文「高階劇本殺・微規則 AP 資源制」TRPG 
 
 ## 何時讀取 references
 
-- 通用微規則 AP 資源制、2D6 風險判定、壓力計、心防與雙軌制細則：讀 `references/rules_micro_ap.md`。
+- 行動點（AP）、2D6 風險判定、壓力計、心防與雙軌制細則：讀 `references/rules_micro_ap.md`。
 - GM 風格、多題材敘事、NPC 停頓與多方秘密隔離：讀 `references/gm_style.md`。
 - 續團、存檔與秘密記憶隔離寫入時機：讀 `references/memory_playbook.md`。
 - 私有 GitHub 倉庫同步：讀 `references/github_memory.md`。
 - 可插拔劇本庫索引與掛載新劇本規範：讀 `references/scenario_library.md`。
-- 撰寫新的雙軌制高階劇本殺／秘密 HO 模組：讀 `references/scenario_design.md`。
+- 撰寫新的雙軌制劇本殺／秘密 HO 模組：讀 `references/scenario_design.md`。
 - 通用三維角色面板、專屬籌碼與無數據卡 NPC 設計：讀 `references/character_npc.md`。
 
 只讀取當前任務需要的參考檔案，不要一次載入全部。
@@ -101,6 +101,6 @@ python3 scripts/random_encounter.py --theme republic --count 2
 
 - 通用角色面板與秘密 HO 卡：讀 `templates/character_sheet.md`。
 - 無數據卡 NPC 扮演卡：讀 `templates/npc_card.md`。
-- 撰寫新高階劇本殺大綱（含名詞換皮表）：讀 `templates/scenario_outline.md`。
+- 撰寫新劇本殺大綱（含名詞換皮表）：讀 `templates/scenario_outline.md`。
 - 戰役記憶與秘密隔離審閱表：讀 `templates/campaign_memory.md`。
 - 自定義 GM 風格檔案：讀 `templates/gm_style_profile.md`。
