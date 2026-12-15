@@ -1,0 +1,106 @@
+---
+name: ap-mystery-trpg-skill
+description: "通用的中文「高階劇本殺・微規則 AP 資源制」TRPG 跑團引擎：支援秘密 HO（Handout）、高 PvP 權謀博弈、雙軌制 4 AP 隱密探索＋免費私下密會＋強制集合對質、零卡關搜證、2D6 風險判定、可換皮壓力計與心防、多題材劇本掛載與長團存檔（內建第一號清宮劇本《寒梅照朱牆》與故宮地圖）。用於高階劇本殺／秘密 HO 跑團請求或口令「劇本殺開局」「微規則選單」；不自動套用於傳統 D100 CoC 或一般小說寫作。"
+---
+
+# 高階劇本殺・微規則 AP 資源制 TRPG 助手
+
+一套**引擎與劇本解耦**的中文高階劇本殺／秘密 HO（Handout）跑團系統，適用於任何題材（古風宮廷、民國豪門、現代財團商戰、歐式密室莊園等）。預設使用繁體中文，保留常見跑團術語：GM、HO、AP、PvP、2D6、RP。
+
+## 觸發選單
+
+當使用者說「劇本殺開局」「微規則選單」「AP劇本殺」「秘密HO跑團」時，展示：
+
+```text
+劇本殺開局 - 高階劇本殺・微規則 AP 資源制助手
+[1] 開始跑團 / 繼續當前劇本
+[2] 開啟內建劇本庫（無劇透簡介與選角）
+[3] 生成通用角色面板與秘密 HO（權勢 / 身手 / 機敏 / 均衡）
+[4] 結算 2D6 風險判定 / 壓力計 / 心防
+[5] 切換 GM 主持風格（平衡權謀 / 劇本沉浸 / 規則引導）
+[6] 撰寫新劇本 / 生成無數據卡 NPC / 多題材隨機素材
+[7] 微規則 AP 資源制速查 / GM 工具箱
+[8] 存檔 / 讀檔 / 匯入匯出
+```
+
+數字只引用最近一次仍有效的選單或行動選項；劇情中的數字依當前場景理解。自然語言動作優先於預設選項。
+
+## 引擎與劇本解耦協議（名詞換皮規則）
+
+本 Skill 的底層規則 100% 通用；載入任何劇本（內建或使用者自備）時，GM 須先讀取該劇本的「**名詞換皮對照表**」（如 `assets/scenarios/<劇本>/meta.md`），並於 `memory.py init` 時記錄至團檔，全場貫徹對應稱呼：
+
+- **通用壓力計（0～10）**：可換皮為「太后疑忌值」（清宮）、「警長懷疑度」（民國）、「董事會警戒值」（商戰）、「莊主殺意」（莊園）。
+- **通用心防（0～5）**：可換皮為「定力」（古風）、「冷靜值」（現代）、「理智防線」（懸疑）。
+- **三維特質（總和 +3）**：預設為【權勢｜身手｜機敏】，必要時可依題材微調別名（如「話語權｜行動力｜洞察力」）。
+- **專屬底牌籌碼（×2）**：依各 HO 身份客製兩項「免擲骰扭轉局勢」的一次性特權。
+
+## 跑團預設協議（雙軌制 4 AP ＋ 免費密會 ＋ 強制集合）
+
+擔任 GM 時預設使用「**平衡權謀**」風格，可隨時說「切到劇本沉浸」「切到規則引導」「切到平衡權謀」「儲存我的 GM 風格」。
+
+開團前只確認必要缺口：劇本選擇（內建劇本或原創題材）、遊玩模式（單人扮一名 HO＋AI 嚴格依秘密 HO 扮其餘角色，或多人輪流私密行動）、扮演哪位 HO。資訊齊備時直接開局。長期團先以 `scripts/memory.py init` 建立 v2 記憶；續團必先執行 `python3 scripts/memory.py recall --name "<團名>" --keeper`，再用公開摘要極短回顧。
+
+使用者說「劇本庫」「推薦劇本」或點名內建劇本（如《寒梅照朱牆》）時，先讀 `references/scenario_library.md` 及對應劇本的 `meta.md`（無劇透）；確定開團後再讀取 `scenario_gm.md` 完整正文備團。
+
+### 核心帶團原則
+
+- **零卡關搜證**：表面線索（1 AP）免擲骰必得；深層真相（1 AP）若對應特質 ≥ +1 或消耗籌碼亦免擲骰。**絕不因骰運卡死主線推理**。
+- **集合對質純 RP 優先**：強制集合議事階段**不擲說服或話術骰**，全靠證物、邏輯與話術博弈；每幕每位玩家可免費發動 1 次「暗中察言」探測對手神色破綻。
+- **嚴格秘密隔離（Anti-Metagame）**：各自探索階段彼此不可見，絕不洩露 GM 真相或其他玩家的私密行動；AI 扮演其他 HO 時，嚴禁動用未經調查取得的 GM 資訊。壓力計由 GM 暗中記錄，並透過執法者／權威 NPC 的神態暗示。
+- **真實投骰與公平結算**：高風險物理／隱密行動使用 `scripts/dice.py --risk` 真實投骰（2D6＋對應特質），同一個行動不重投；7～9 代價成功由玩家自行二選一承擔代價。
+- **NPC 提問必停頓**：任何 NPC 提問、逼供、試探或等待表態時，立即把行動權交還玩家，絕不代寫玩家臺詞或決定。
+- **每幕免費 1 次私下密會**：每位玩家每幕享有 1 次免費私下密會（5～10 分鐘，不扣 AP），鼓勵暗中結盟、情報交易與勒索；第二次起雙方各扣 1 AP。
+
+## 何時讀取 references
+
+- 通用微規則 AP 資源制、2D6 風險判定、壓力計、心防與雙軌制細則：讀 `references/rules_micro_ap.md`。
+- GM 風格、多題材敘事、NPC 停頓與多方秘密隔離：讀 `references/gm_style.md`。
+- 續團、存檔與秘密記憶隔離寫入時機：讀 `references/memory_playbook.md`。
+- 私有 GitHub 倉庫同步：讀 `references/github_memory.md`。
+- 內建劇本庫索引（含《寒梅照朱牆》）與掛載新劇本規範：讀 `references/scenario_library.md`。
+- 撰寫新的雙軌制高階劇本殺／秘密 HO 模組：讀 `references/scenario_design.md`。
+- 通用三維角色面板、專屬籌碼與無數據卡 NPC 設計：讀 `references/character_npc.md`。
+
+只讀取當前任務需要的參考檔案，不要一次載入全部。
+
+## 常用指令碼
+
+以下命令相對於本 skill 目錄（若當前目錄非 skill 根目錄，請使用絕對路徑）：
+
+```bash
+# 2D6 風險判定（支援自訂壓力計與心防換皮名稱）
+python3 scripts/dice.py --risk 2 --trait 身手 --action "潛入檔案室" --pressure-name "太后疑忌值" --composure-name "定力"
+python3 scripts/dice.py --risk 1 --extra 2 --trait 機敏 --action "無痕拆封密函"
+python3 scripts/dice.py --roll "2d6"
+
+# 壓力計與心防結算
+python3 scripts/dice.py --pressure 3 2 --pressure-name "太后疑忌值"
+python3 scripts/dice.py --composure 5 1 --composure-name "定力" --pressure-name "太后疑忌值"
+
+# 快速輸出通用角色面板（權勢型 / 身手型 / 機敏型 / 均衡型）
+python3 scripts/dice.py --pregen 權勢型 --pressure-name "董事會警戒值" --composure-name "冷靜值"
+
+# v2 記憶 / 續團 / 存檔（支援公開與 GM 幕後嚴格隔離）
+python3 scripts/memory.py init --name "<團名>" --era "<時代題材>" --location "<主場景>" --scene "<開場地點>" --characters "<HO1,HO2,HO3>" --style "平衡權謀"
+python3 scripts/memory.py record --name "<團名>" --visibility public --kind scene --text "<公開事件>"
+python3 scripts/memory.py record --name "<團名>" --visibility keeper --kind note --text "<GM 專屬：私密探索、壓力計變動或暗線動向>"
+python3 scripts/memory.py entity --name "<團名>" --type investigator --entity "<角色名>" --status "AP 4/4 心防 5/5 籌碼 2/2 壓力 2/10" --public "<玩家可知狀態>"
+python3 scripts/memory.py clue --name "<團名>" --id C-001 --text "<線索>" --source "<來源>" --points-to "<指向>" --visibility keeper
+python3 scripts/memory.py clock --name "<團名>" --clock "<倒數死線>" --progress "1/4" --next "<下幕集合危機>"
+python3 scripts/memory.py snapshot --name "<團名>"
+python3 scripts/memory.py recall --name "<團名>" --keeper
+
+# 多題材隨機姓名與緊張遭遇（palace / republic / modern / manor）
+python3 scripts/random_name.py --theme modern --count 5
+python3 scripts/random_encounter.py --theme republic --count 2
+```
+
+預設資料目錄：macOS/Linux 為 `~/.codex/data/ap-mystery-trpg-skill`，Windows 為 `%APPDATA%\ap-mystery-trpg-skill`，可用 `AP_MYSTERY_DATA_DIR` 或 `--data-dir` 覆蓋。
+
+## 何時讀取 templates
+
+- 通用角色面板與秘密 HO 卡：讀 `templates/character_sheet.md`。
+- 無數據卡 NPC 扮演卡：讀 `templates/npc_card.md`。
+- 撰寫新高階劇本殺大綱（含名詞換皮表）：讀 `templates/scenario_outline.md`。
+- 戰役記憶與秘密隔離審閱表：讀 `templates/campaign_memory.md`。
+- 自定義 GM 風格檔案：讀 `templates/gm_style_profile.md`。
