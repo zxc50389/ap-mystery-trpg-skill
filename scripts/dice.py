@@ -96,7 +96,7 @@ def do_pregen(archetype: str, pressure_name: str = "壓力計", composure_name: 
     print(f"# 通用高階劇本殺角色面板（{archetype}）")
     print(f"- **定位說明**：{desc}")
     print(f"- **三維特質（總和 +3）**：{stats}")
-    print(f"- **每幕行動點（AP）**：4 AP（每幕另享 1 次免費私下密會＋集合時 1 次免費察言）")
+    print(f"- **每幕行動點（AP）**：4 AP（另享私下密會自由進行＋集合時 1 次免費察言）")
     print(f"- **{composure_name}**：5 / 5")
     print(f"- **初始{pressure_name}**：2 / 10（由 GM 暗記）")
     print(f"- **專屬底牌籌碼（×2）**：請依劇本背景設定 2 項「免擲骰扭轉局勢」的一次性特權。")
