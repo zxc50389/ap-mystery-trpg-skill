@@ -84,7 +84,7 @@ def do_composure(current: int, loss: int, composure_name: str = "心防", pressu
 
 
 ARCHETYPES = {
-    "權勢型": ("權勢 +2 ｜ 機敏 +1 ｜ 身手 +0", "適合掌權者、大家長、高階主管、協理六宮之主；擅長以地位施壓與調度人脈。"),
+    "權勢型": ("權勢 +2 ｜ 機敏 +1 ｜ 身手 +0", "適合掌權者、大家長、高階主管、家族主事者；擅長以地位施壓與調度人脈。"),
     "身手型": ("身手 +2 ｜ 機敏 +1 ｜ 權勢 +0", "適合將門出身、保鑣、偵探、特工；擅長夜行潛入、撬鎖制敵與火場搶險。"),
     "機敏型": ("機敏 +2 ｜ 權勢 +1 ｜ 身手 +0", "適合醫師、學者、律師、情報掮客；擅長辨識毒理細節、無痕偽造與看穿謊言。"),
     "均衡型": ("權勢 +1 ｜ 身手 +1 ｜ 機敏 +1", "無明顯短板的全能角，適合靈活遊走於多方勢力之間。"),
@@ -110,9 +110,9 @@ def main():
     parser.add_argument("--action", type=str, default="高風險行動", help="行動簡述")
     parser.add_argument("--roll", type=str, help="通用骰式（如 2d6+1、1d6）")
     parser.add_argument("--pressure", nargs=2, type=int, metavar=("CURRENT", "DELTA"), help="通用壓力計結算（當前值 變動量）")
-    parser.add_argument("--pressure-name", type=str, default="壓力計", help="劇本換皮名稱（如「太后疑忌值」「警長懷疑度」）")
+    parser.add_argument("--pressure-name", type=str, default="壓力計", help="劇本換皮名稱（如「董事會警戒值」「警長懷疑度」）")
     parser.add_argument("--composure", nargs=2, type=int, metavar=("CURRENT", "LOSS"), help="心防結算（當前值 扣除量）")
-    parser.add_argument("--composure-name", type=str, default="心防", help="劇本換皮名稱（如「定力」「冷靜值」）")
+    parser.add_argument("--composure-name", type=str, default="心防", help="劇本換皮名稱（如「冷靜值」「理智防線」）")
     parser.add_argument("--pregen", type=str, choices=list(ARCHETYPES.keys()), help="輸出通用微規則角色面板（Markdown）")
 
     args = parser.parse_args()

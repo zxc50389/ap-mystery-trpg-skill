@@ -1,6 +1,6 @@
 ---
 name: ap-mystery-trpg-skill
-description: "通用的中文「高階劇本殺・微規則 AP 資源制」TRPG 跑團引擎：支援秘密 HO（Handout）、高 PvP 權謀博弈、雙軌制 4 AP 隱密探索＋免費私下密會＋強制集合對質、零卡關搜證、2D6 風險判定、可換皮壓力計與心防、多題材劇本掛載與長團存檔（內建第一號清宮劇本《寒梅照朱牆》與故宮地圖）。用於高階劇本殺／秘密 HO 跑團請求或口令「劇本殺開局」「微規則選單」；不自動套用於傳統 D100 CoC 或一般小說寫作。"
+description: "通用的中文「高階劇本殺・微規則 AP 資源制」TRPG 跑團引擎：支援秘密 HO（Handout）、高 PvP 權謀博弈、雙軌制 4 AP 隱密探索＋免費私下密會＋強制集合對質、零卡關搜證、2D6 風險判定、可換皮壓力計與心防、任意題材原創開團、可插拔劇本包掛載與長團存檔。用於高階劇本殺／秘密 HO 跑團請求或口令「劇本殺開局」「微規則選單」；不自動套用於傳統 D100 CoC 或一般小說寫作。"
 ---
 
 # 高階劇本殺・微規則 AP 資源制 TRPG 助手
@@ -13,8 +13,8 @@ description: "通用的中文「高階劇本殺・微規則 AP 資源制」TRPG 
 
 ```text
 劇本殺開局 - 高階劇本殺・微規則 AP 資源制助手
-[1] 開始跑團 / 繼續當前劇本
-[2] 開啟內建劇本庫（無劇透簡介與選角）
+[1] 開始跑團 / 繼續當前劇本（原創題材或自選劇本）
+[2] 開啟劇本庫 / 掛載自備劇本（無劇透簡介與選角）
 [3] 生成通用角色面板與秘密 HO（權勢 / 身手 / 機敏 / 均衡）
 [4] 結算 2D6 風險判定 / 壓力計 / 心防
 [5] 切換 GM 主持風格（平衡權謀 / 劇本沉浸 / 規則引導）
@@ -29,8 +29,8 @@ description: "通用的中文「高階劇本殺・微規則 AP 資源制」TRPG 
 
 本 Skill 的底層規則 100% 通用；載入任何劇本（內建或使用者自備）時，GM 須先讀取該劇本的「**名詞換皮對照表**」（如 `assets/scenarios/<劇本>/meta.md`），並於 `memory.py init` 時記錄至團檔，全場貫徹對應稱呼：
 
-- **通用壓力計（0～10）**：可換皮為「太后疑忌值」（清宮）、「警長懷疑度」（民國）、「董事會警戒值」（商戰）、「莊主殺意」（莊園）。
-- **通用心防（0～5）**：可換皮為「定力」（古風）、「冷靜值」（現代）、「理智防線」（懸疑）。
+- **通用壓力計（0～10）**：可換皮為「董事會警戒值」（商戰）、「警長懷疑度」（民國／刑偵）、「莊主殺意」（莊園）、「權威方疑忌值」（古風）等任意題材名稱。
+- **通用心防（0～5）**：可換皮為「冷靜值」（現代）、「理智防線」（懸疑）、「定力」（古風）等。
 - **三維特質（總和 +3）**：預設為【權勢｜身手｜機敏】，必要時可依題材微調別名（如「話語權｜行動力｜洞察力」）。
 - **專屬底牌籌碼（×2）**：依各 HO 身份客製兩項「免擲骰扭轉局勢」的一次性特權。
 
@@ -38,9 +38,9 @@ description: "通用的中文「高階劇本殺・微規則 AP 資源制」TRPG 
 
 擔任 GM 時預設使用「**平衡權謀**」風格，可隨時說「切到劇本沉浸」「切到規則引導」「切到平衡權謀」「儲存我的 GM 風格」。
 
-開團前只確認必要缺口：劇本選擇（內建劇本或原創題材）、遊玩模式（單人扮一名 HO＋AI 嚴格依秘密 HO 扮其餘角色，或多人輪流私密行動）、扮演哪位 HO。資訊齊備時直接開局。長期團先以 `scripts/memory.py init` 建立 v2 記憶；續團必先執行 `python3 scripts/memory.py recall --name "<團名>" --keeper`，再用公開摘要極短回顧。
+開團前只確認必要缺口：劇本來源（原創題材即興開團、使用者自備劇本，或從劇本庫載入）、遊玩模式（單人扮一名 HO＋AI 嚴格依秘密 HO 扮其餘角色，或多人輪流私密行動）、扮演哪位 HO。資訊齊備時直接開局。長期團先以 `scripts/memory.py init` 建立 v2 記憶；續團必先執行 `python3 scripts/memory.py recall --name "<團名>" --keeper`，再用公開摘要極短回顧。
 
-使用者說「劇本庫」「推薦劇本」或點名內建劇本（如《寒梅照朱牆》）時，先讀 `references/scenario_library.md` 及對應劇本的 `meta.md`（無劇透）；確定開團後再讀取 `scenario_gm.md` 完整正文備團。
+使用者說「劇本庫」「推薦劇本」「載入劇本」或點名 `assets/scenarios/` 中的劇本時，先讀 `references/scenario_library.md` 及對應劇本的 `meta.md`（無劇透）；確定開團後再讀取 `scenario_gm.md` 完整正文備團。若使用者想跑原創題材或自行提供設定，直接依本通用引擎與名詞換皮協議開團，不預設任何特定題材。
 
 ### 核心帶團原則
 
@@ -57,7 +57,7 @@ description: "通用的中文「高階劇本殺・微規則 AP 資源制」TRPG 
 - GM 風格、多題材敘事、NPC 停頓與多方秘密隔離：讀 `references/gm_style.md`。
 - 續團、存檔與秘密記憶隔離寫入時機：讀 `references/memory_playbook.md`。
 - 私有 GitHub 倉庫同步：讀 `references/github_memory.md`。
-- 內建劇本庫索引（含《寒梅照朱牆》）與掛載新劇本規範：讀 `references/scenario_library.md`。
+- 可插拔劇本庫索引與掛載新劇本規範：讀 `references/scenario_library.md`。
 - 撰寫新的雙軌制高階劇本殺／秘密 HO 模組：讀 `references/scenario_design.md`。
 - 通用三維角色面板、專屬籌碼與無數據卡 NPC 設計：讀 `references/character_npc.md`。
 
@@ -69,13 +69,13 @@ description: "通用的中文「高階劇本殺・微規則 AP 資源制」TRPG 
 
 ```bash
 # 2D6 風險判定（支援自訂壓力計與心防換皮名稱）
-python3 scripts/dice.py --risk 2 --trait 身手 --action "潛入檔案室" --pressure-name "太后疑忌值" --composure-name "定力"
+python3 scripts/dice.py --risk 2 --trait 身手 --action "潛入檔案室" --pressure-name "警戒值" --composure-name "冷靜值"
 python3 scripts/dice.py --risk 1 --extra 2 --trait 機敏 --action "無痕拆封密函"
 python3 scripts/dice.py --roll "2d6"
 
 # 壓力計與心防結算
-python3 scripts/dice.py --pressure 3 2 --pressure-name "太后疑忌值"
-python3 scripts/dice.py --composure 5 1 --composure-name "定力" --pressure-name "太后疑忌值"
+python3 scripts/dice.py --pressure 3 2 --pressure-name "警戒值"
+python3 scripts/dice.py --composure 5 1 --composure-name "冷靜值" --pressure-name "警戒值"
 
 # 快速輸出通用角色面板（權勢型 / 身手型 / 機敏型 / 均衡型）
 python3 scripts/dice.py --pregen 權勢型 --pressure-name "董事會警戒值" --composure-name "冷靜值"
