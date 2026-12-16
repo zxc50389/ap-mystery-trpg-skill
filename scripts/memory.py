@@ -119,7 +119,27 @@ def default_data_dir(platform=None, environ=None, home=None):
     return home / ".codex" / "data" / "ap-mystery-trpg-skill"
 
 
+def telegram_context():
+    path = Path(os.environ.get("AP_MYSTERY_WORKSPACE") or Path.cwd()) / ".bridge-trpg.json"
+    if not path.exists():
+        if os.environ.get("AP_MYSTERY_WORKSPACE"):
+            raise SystemExit("缺少有效 Telegram 回合")
+        return None
+    ctx = json.loads(path.read_text(encoding="utf-8"))
+    if str(ctx["chat_id"]) != path.parent.name:
+        raise SystemExit("聊天室目錄不符")
+    return ctx
+
+
 def resolve_data_dir(args=None):
+    if telegram_context():
+        root = Path(os.environ.get("AP_MYSTERY_WORKSPACE") or Path.cwd()) / "trpg"
+        if root.resolve() != root or getattr(args, "data_dir", None):
+            raise SystemExit("Telegram 團檔目錄不可覆寫")
+        for part in ("scenarios", "saves"):
+            if (root / part).is_symlink():
+                raise SystemExit("團檔子目錄不可為連結")
+        return root
     raw = getattr(args, "data_dir", None) if args is not None else None
     if raw:
         return Path(raw).expanduser()
@@ -151,6 +171,8 @@ def default_save_path(data_dir, name):
 
 def resolve_user_path(data_dir, path):
     output_path = Path(path).expanduser()
+    if telegram_context() and not (Path(data_dir) / output_path).resolve().is_relative_to(Path(data_dir).resolve()):
+        raise SystemExit("存檔路徑超出聊天目錄")
     if output_path.is_absolute():
         return output_path
     return Path(data_dir) / output_path
@@ -278,7 +300,10 @@ def load_memory(data_dir, name):
     if not json_path.exists():
         raise SystemExit(f"找不到 v2 記憶檔案: {json_path}")
     with json_path.open("r", encoding="utf-8") as f:
-        return normalize_memory(json.load(f))
+        doc = normalize_memory(json.load(f))
+    if doc["meta"]["campaign"] != name:
+        raise SystemExit("名稱正規化衝突，請使用原始團名")
+    return doc
 
 
 def save_memory(data_dir, memory, preserve_summaries=False):
@@ -289,7 +314,8 @@ def save_memory(data_dir, memory, preserve_summaries=False):
         # A later edit invalidates the cached snapshot, even within the same second.
         memory["summaries"] = deepcopy(EMPTY_MEMORY["summaries"])
     write_json_atomic(json_path, memory)
-    write_text_atomic(md_path, render_markdown(memory))
+    # Never duplicate the GM record into a Telegram-facing Markdown file.
+    write_text_atomic(md_path, build_public_summary(memory) if telegram_context() else render_markdown(memory))
     return json_path, md_path
 
 
@@ -446,9 +472,9 @@ def bullet_lines(items, empty="（暫無記錄）"):
 
 def render_entity_line(entity, keeper=False):
     pieces = [entity.get("name", "")]
-    if entity.get("status"):
+    if keeper and entity.get("status"):
         pieces.append(f"狀態: {entity['status']}")
-    if entity.get("location"):
+    if keeper and entity.get("location"):
         pieces.append(f"位置: {entity['location']}")
     if entity.get("public"):
         pieces.append(entity["public"])
@@ -461,9 +487,9 @@ def render_entity_line(entity, keeper=False):
 
 def render_clue_line(clue, keeper=False):
     pieces = [f"{clue.get('id')}: {clue.get('text', '')}"]
-    if clue.get("source"):
+    if keeper and clue.get("source"):
         pieces.append(f"來源: {clue['source']}")
-    if clue.get("points_to"):
+    if keeper and clue.get("points_to"):
         pieces.append(f"指向: {clue['points_to']}")
     if keeper and clue.get("key_inference"):
         pieces.append(f"關鍵推論: {clue['key_inference']}")
@@ -533,6 +559,9 @@ def build_public_summary(memory):
     for bucket in ("open_questions", "unresolved"):
         public_threads.extend(item for item in memory["threads"][bucket].values() if item.get("visibility") == "public" and is_open(item))
     lines.extend(bullet_lines([render_thread_line(item) for item in public_threads]))
+    public_notes = [n["text"] for n in memory.get("table", {}).get("notes", []) if n["visibility"] == "public"]
+    if public_notes:
+        lines.extend(["", "## 公開團務", *bullet_lines(public_notes[-10:])])
     lines.extend(["", "## 續跑入口", "- 只用玩家可知內容做極短回顧。", "- 從當前場景繼續，不要重開劇情。", "- 在需要玩家決定時停下，按當前風格和玩家需要提供行動提示。"])
     return "\n".join(lines).strip() + "\n"
 
@@ -567,6 +596,9 @@ def build_keeper_summary(memory):
     lines.extend(bullet_lines([render_thread_line(item) for item in all_threads]))
     lines.extend(["", "## 威脅時鐘"])
     lines.extend(bullet_lines([render_clock_line(item) for item in memory["clocks"].values() if is_open(item)]))
+    if "table" in memory:
+        table = memory["table"]
+        lines.extend(["", "## 幕後狀態", json.dumps({k: v for k, v in table.items() if k != "receipts"}, ensure_ascii=False)])
     lines.extend(["", "## 續跑前核對", "- 玩家可知摘要不要混入 Keeper Only 真相。", "- 先處理暗骰、隱藏 SAN、倒計時和敵方行動。", "- NPC 真實動機、當前位置和態度要與當前狀態一致。"])
     return "\n".join(lines).strip() + "\n"
 
@@ -668,7 +700,7 @@ def render_markdown(memory):
         "",
         "## 玩家可知續跑摘要",
         "",
-        summaries.get("public") or build_public_summary(memory),
+        build_public_summary(memory),
         "## Keeper 續跑摘要（不要直接展示給玩家）",
         "",
         summaries.get("keeper") or build_keeper_summary(memory),
@@ -729,7 +761,7 @@ def print_recall(memory, keeper=False):
     print(f"- Keeper 風格: {meta.get('keeper_style') or '平衡 Keeper'}")
     print(f"- 公開接續: {current.get('public_hook') or '從當前場景繼續'}")
     print("\n## 玩家可知續跑摘要")
-    print((summaries.get("public") or build_public_summary(memory)).strip())
+    print(build_public_summary(memory).strip())
     if keeper:
         print("\n## Keeper 續跑摘要（不要直接展示給玩家）")
         print((summaries.get("keeper") or build_keeper_summary(memory)).strip())
@@ -1047,6 +1079,16 @@ def main():
     archive_p.set_defaults(func=cmd_archive_legacy)
 
     args = parser.parse_args()
+    ctx = telegram_context()
+    if ctx:
+        if getattr(args, "keeper", False):
+            raise SystemExit("Telegram 請使用 table.py view，禁止回傳幕後資料")
+        if args.cmd in ("archive-legacy", "load") or getattr(args, "force", False):
+            raise SystemExit("完整還原及覆寫限離線操作")
+        if args.cmd == "snapshot" and (not ctx["host"] or args.output):
+            raise SystemExit("限主持人建立本地快照")
+        if ctx["private"] and args.cmd in ("record", "entity", "clue", "thread", "clock", "set-current"):
+            raise SystemExit("私訊請使用 table.py note 或 act")
     args.func(args)
 
 

@@ -1,9 +1,6 @@
-# v2 長團記憶與多方秘密隔離手冊
+# 團檔與續跑
 
-使用 `scripts/memory.py` 維護跨會話高階劇本殺長團，核心在於嚴格區分 `public`（公開劇情）與 `keeper`（GM 真相、各 HO 私密行動與暗記壓力計）。
-
-## 記憶寫入時機
-1. **開團初始化**：`init` 建立團檔，並以 `record --visibility keeper` 寫入本劇本的「名詞換皮對照表」（壓力計、心防、集合地名稱），確保續團時稱呼一致。
-2. **每幕 4 AP 各自探索後**：以 `record --visibility keeper` 記錄各角色去向、毀證／栽贓與 2D6 破綻；以 `entity` 更新各 HO 的 `AP / 心防 / 剩餘籌碼 / 暗記壓力計`；以 `clue` 標記線索歸屬與存毀狀態。
-3. **強制集合結束後**：以 `record --visibility public` 記下當庭呈遞的鐵證與權威方裁決；以 `clock` 推進四幕倒數。
-4. **存檔與續團**：散團執行 `snapshot` 匯出 `.apmsave.json`；續團一律先執行 `recall --keeper`，但只向玩家唸出 `public` 摘要。
+1. 依 telegram.md 開團，名詞換皮與公開進度分開存放。公開紀錄只含所有人都知道的事，GM 真相寫入 keeper。
+2. 每次行動使用 table.py 完成結算和自動存檔。不得用 entity --status 手寫 AP、心防、籌碼或壓力。隱密位置和待續問題用 player。證物與筆記的接收範圍獨立於公開線索表。
+3. 集合後用 memory.py record --visibility public 記錄當庭陳述，公開摘要不列幕後數值、位置與推論。完整團檔、快照和離線 Markdown 含秘密，僅供主持人保管。
+4. 散團時可另建 snapshot。離線 GM 可用 recall --keeper，Telegram 使用 recall 和 table.py view。先處理未決代價。舊文字存檔不會自動推算角色數值，請先確認再綁定。

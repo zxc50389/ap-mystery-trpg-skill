@@ -118,6 +118,10 @@ def main():
     args = parser.parse_args()
     ran = False
 
+    if args.risk is not None or args.roll:
+        import memory
+        if memory.telegram_context():
+            raise SystemExit("請以 table.py act 結算 Telegram 行動，避免重擲。")
     if args.risk is not None:
         do_risk_check(args.risk, args.extra, args.trait, args.action, args.pressure_name, args.composure_name)
         ran = True

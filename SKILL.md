@@ -7,6 +7,12 @@ description: "通用的中文劇本殺 TRPG 跑團引擎：支援秘密 HO（Han
 
 一套**引擎與劇本解耦**的中文劇本殺／秘密 HO（Handout）跑團系統，適用於任何題材（古風宮廷、民國豪門、現代財團商戰、歐式密室莊園等）。預設使用繁體中文，保留常見跑團術語：GM、HO、AP、PvP、2D6、RP。
 
+## Telegram 與正式團檔
+
+在 Telegram Bridge（有 `.bridge-trpg.json` 或 `AP_MYSTERY_WORKSPACE`）先讀 `references/telegram.md`，優先遵守其中的身分、可見範圍與結算流程。即使只收到短句、數字或上次的代價選擇，也先查 `table.py view`。禁止直接讀寫原始團檔、跨群組查詢或用 `--keeper` 回覆玩家。群組只發公開敘事，私訊只發收件人能看到的內容。
+
+正式遊戲的數值與骰點由 `scripts/table.py` 結算，詳見 `references/telegram.md`。下方 `dice.py` 只用於離線試算及角色範例。
+
 ## 觸發選單
 
 當使用者說「劇本殺開局」「劇本殺選單」「AP劇本殺」「秘密HO跑團」時，展示：
@@ -38,7 +44,7 @@ description: "通用的中文劇本殺 TRPG 跑團引擎：支援秘密 HO（Han
 
 擔任 GM 時預設使用「**平衡權謀**」風格，可隨時說「切到劇本沉浸」「切到規則引導」「切到平衡權謀」「儲存我的 GM 風格」。
 
-開團前只確認必要缺口：劇本來源（原創題材即興開團、使用者自備劇本，或從劇本庫載入）、遊玩模式（單人扮一名 HO＋AI 嚴格依秘密 HO 扮其餘角色，或多人輪流私密行動）、扮演哪位 HO。資訊齊備時直接開局。長期團先以 `scripts/memory.py init` 建立 v2 記憶；續團必先執行 `python3 scripts/memory.py recall --name "<團名>" --keeper`，再用公開摘要極短回顧。
+開團前只確認必要缺口：劇本來源（原創題材即興開團、使用者自備劇本，或從劇本庫載入）、遊玩模式（單人扮一名 HO＋AI 嚴格依秘密 HO 扮其餘角色，或多人輪流私密行動）、扮演哪位 HO。資訊齊備時直接開局。正式團先以 `scripts/memory.py init` 建立 v2 記憶；離線 GM 續團先執行 `python3 scripts/memory.py recall --name "<團名>" --keeper`，再用公開摘要極短回顧。
 
 使用者說「劇本庫」「推薦劇本」「載入劇本」或點名 `assets/scenarios/` 中的劇本時，先讀 `references/scenario_library.md` 及對應劇本的 `meta.md`（無劇透）；確定開團後再讀取 `scenario_gm.md` 完整正文備團。若使用者想跑原創題材或自行提供設定，直接依本通用引擎與名詞換皮協議開團，不預設任何特定題材。
 
@@ -47,7 +53,7 @@ description: "通用的中文劇本殺 TRPG 跑團引擎：支援秘密 HO（Han
 - **零卡關搜證**：表面線索（1 AP）免擲骰必得；深層真相（1 AP）若對應特質 ≥ +1 或消耗籌碼亦免擲骰。**絕不因骰運卡死主線推理**。
 - **集合對質純 RP 優先**：強制集合議事階段**不擲說服或話術骰**，全靠證物、邏輯與話術博弈；每幕每位玩家可免費發動 1 次「暗中察言」探測對手神色破綻。
 - **嚴格秘密隔離（Anti-Metagame）**：各自探索階段彼此不可見，絕不洩露 GM 真相或其他玩家的私密行動；AI 扮演其他 HO 時，嚴禁動用未經調查取得的 GM 資訊。壓力計由 GM 暗中記錄，並透過執法者／權威 NPC 的神態暗示。
-- **真實投骰與公平結算**：高風險物理／隱密行動使用 `scripts/dice.py --risk` 真實投骰（2D6＋對應特質），同一個行動不重投；7～9 代價成功由玩家自行二選一承擔代價。
+- **真實投骰與公平結算**：高風險物理／隱密行動使用 `scripts/table.py act` 真實投骰（2D6＋對應特質），同一個行動不重投；7～9 代價成功由玩家自行二選一承擔代價。
 - **NPC 提問必停頓**：任何 NPC 提問、逼供、試探或等待表態時，立即把行動權交還玩家，絕不代寫玩家臺詞或決定。
 - **自由私下密會（預設免 AP、不限次數）**：鼓勵玩家在探索階段自由進行暗中結盟、情報交易與勒索；預設不扣 AP、不設固定次數上限，除非特定劇本規則或角色處於嚴密監控等特殊狀態另有約定。
 
@@ -84,7 +90,7 @@ python3 scripts/dice.py --pregen 權勢型 --pressure-name "董事會警戒值" 
 python3 scripts/memory.py init --name "<團名>" --era "<時代題材>" --location "<主場景>" --scene "<開場地點>" --characters "<HO1,HO2,HO3>" --style "平衡權謀"
 python3 scripts/memory.py record --name "<團名>" --visibility public --kind scene --text "<公開事件>"
 python3 scripts/memory.py record --name "<團名>" --visibility keeper --kind note --text "<GM 專屬：私密探索、壓力計變動或暗線動向>"
-python3 scripts/memory.py entity --name "<團名>" --type investigator --entity "<角色名>" --status "AP 4/4 心防 5/5 籌碼 2/2 壓力 2/10" --public "<玩家可知狀態>"
+python3 scripts/memory.py entity --name "<團名>" --type investigator --entity "<角色名>" --public "<玩家可知狀態>"
 python3 scripts/memory.py clue --name "<團名>" --id C-001 --text "<線索>" --source "<來源>" --points-to "<指向>" --visibility keeper
 python3 scripts/memory.py clock --name "<團名>" --clock "<倒數死線>" --progress "1/4" --next "<下幕集合危機>"
 python3 scripts/memory.py snapshot --name "<團名>"
@@ -95,7 +101,7 @@ python3 scripts/random_name.py --theme modern --count 5
 python3 scripts/random_encounter.py --theme republic --count 2
 ```
 
-預設資料目錄：macOS/Linux 為 `~/.codex/data/ap-mystery-trpg-skill`，Windows 為 `%APPDATA%\ap-mystery-trpg-skill`，可用 `AP_MYSTERY_DATA_DIR` 或 `--data-dir` 覆蓋。
+Telegram 自動使用該聊天室的 `trpg/`。離線預設資料目錄：macOS/Linux 為 `~/.codex/data/ap-mystery-trpg-skill`，Windows 為 `%APPDATA%\ap-mystery-trpg-skill`，可用 `AP_MYSTERY_DATA_DIR` 或 `--data-dir` 覆蓋。
 
 ## 何時讀取 templates
 

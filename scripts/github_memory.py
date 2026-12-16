@@ -205,6 +205,8 @@ def list_cloud(data_dir):
 
 
 def main():
+    if memory.telegram_context():
+        raise SystemExit("完整團檔同步限離線操作，避免跨群組或公開秘密")
     parser = argparse.ArgumentParser(description="GitHub 團檔：獨立 ap-mystery-saves 分支，顯式上傳/下載")
     sub = parser.add_subparsers(dest="command", required=True)
     for command in ("init", "status", "list", "push", "pull"):
