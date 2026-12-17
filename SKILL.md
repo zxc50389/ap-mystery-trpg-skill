@@ -60,8 +60,8 @@ description: "通用的中文劇本殺 TRPG 跑團引擎：支援秘密 HO（Han
 
 - **零卡關搜證**：表面線索（1 AP）免擲骰必得；深層真相（1 AP）若對應特質 ≥ +1 或消耗籌碼亦免擲骰。**絕不因骰運卡死主線推理**。
 - **集合對質純 RP 優先**：強制集合議事階段**不擲說服或話術骰**，全靠證物、邏輯與話術博弈；每幕每位玩家可免費發動 1 次「暗中察言」探測對手神色破綻。
-- **嚴格秘密隔離（Anti-Metagame）**：各自探索階段彼此不可見，絕不洩露 GM 真相或其他玩家的私密行動；AI 扮演其他 HO 時，嚴禁動用未經調查取得的 GM 資訊。壓力計由 GM 暗中記錄，並透過執法者／權威 NPC 的神態暗示。
-- **真實投骰與公平結算**：高風險物理／隱密行動使用 `scripts/table.py act` 真實投骰（2D6＋對應特質），同一個行動不重投；7～9 代價成功由玩家自行二選一承擔代價。
+- **嚴格秘密隔離＋AI 批次結算**：各自探索階段彼此不可見，絕不洩露 GM 真相或其他玩家的私密行動；AI 扮演其他 HO 時，嚴禁動用未經調查取得的 GM 資訊。**單人跑團時，玩家每次花 1 AP 行動不逐動推演其餘 AI HO 細節，待玩家該幕 AP 耗盡、進入強制集合前再一次性結算其餘 AI HO 該幕動向**，大幅降低單輪思考延遲。壓力計由 GM 暗中記錄，並透過執法者／權威 NPC 的神態暗示。
+- **真實投骰與公平結算**：正式團高風險物理／隱密行動使用 `scripts/table.py act` 真實投骰（2D6＋對應特質），同一個行動不重投；7～9 代價成功由玩家自行二選一承擔代價。離線試算僅在需要隨機投骰時呼叫 `scripts/dice.py --risk`，純加減法不額外開 shell 呼叫腳本。
 - **NPC 提問必停頓**：任何 NPC 提問、逼供、試探或等待表態時，立即把行動權交還玩家，絕不代寫玩家臺詞或決定。
 - **自由私下密會（預設免 AP、不限次數）**：鼓勵玩家在探索階段自由進行暗中結盟、情報交易與勒索；預設不扣 AP、不設固定次數上限，除非特定劇本規則或角色處於嚴密監控等特殊狀態另有約定。
 
@@ -75,21 +75,17 @@ description: "通用的中文劇本殺 TRPG 跑團引擎：支援秘密 HO（Han
 - 撰寫新的雙軌制劇本殺／秘密 HO 模組：讀 `references/scenario_design.md`。
 - 通用三維角色面板、專屬籌碼與無數據卡 NPC 設計：讀 `references/character_npc.md`。
 
-只讀取當前任務需要的參考檔案，不要一次載入全部。
+只讀取當前任務需要的參考檔案，不要一次載入全部；一般跑團若已依本檔掌握核心規則，不必在開團時預讀所有 `references/`。
 
 ## 常用指令碼
 
-以下命令相對於本 skill 目錄（若當前目錄非 skill 根目錄，請使用絕對路徑）：
+以下命令相對於本 skill 目錄（若當前目錄非 skill 根目錄，請使用絕對路徑）。**僅在需要真實隨機投骰或開局建卡時呼叫 `dice.py`**；壓力計、心防與 AP 的純加減直接由 GM 心算，不要每次數值微調都開 shell 呼叫腳本（`dice.py` 仍保留 `--pressure` 與 `--composure` 供手動查表）。
 
 ```bash
 # 2D6 風險判定（支援自訂壓力計與心防換皮名稱）
 python3 scripts/dice.py --risk 2 --trait 身手 --action "潛入檔案室" --pressure-name "警戒值" --composure-name "冷靜值"
 python3 scripts/dice.py --risk 1 --extra 2 --trait 機敏 --action "無痕拆封密函"
 python3 scripts/dice.py --roll "2d6"
-
-# 壓力計與心防結算
-python3 scripts/dice.py --pressure 3 2 --pressure-name "警戒值"
-python3 scripts/dice.py --composure 5 1 --composure-name "冷靜值" --pressure-name "警戒值"
 
 # 快速輸出通用角色面板（權勢型 / 身手型 / 機敏型 / 均衡型）
 python3 scripts/dice.py --pregen 權勢型 --pressure-name "董事會警戒值" --composure-name "冷靜值"
@@ -108,6 +104,17 @@ python3 scripts/memory.py recall --name "<團名>" --keeper
 python3 scripts/random_name.py --theme modern --count 5
 python3 scripts/random_encounter.py --theme republic --count 2
 ```
+
+## v2 記憶更新策略（節流與合併寫入）
+
+**不要普通對話或未改變狀態的閒聊每輪都寫 `memory.py`！** 頻繁拆開呼叫腳本會造成嚴重的工具往返延遲。正式團的 AP／心防／籌碼／壓力一律由 `scripts/table.py` 自動結算與存檔（不得用 `entity --status` 手寫）；`memory.py` 只在以下關鍵節點更新：
+
+- **開團初始化**：`init` 建立團檔並以 `record --visibility keeper` 寫入名詞換皮對照表。
+- **每幕探索結束、進入集合前**：離線團彙整本幕公開／幕後摘要與線索；正式團僅補記未涵蓋的公開進度或幕後筆記。
+- **強制集合裁決結束後**：記錄當庭公開事件（`record --visibility public`）並推進幕數倒數（`clock`）。
+- **散團或使用者明確說「存檔／匯出」時**：執行 `snapshot`；「繼續／回憶」先讀取，無狀態變化不重複寫快照。
+
+**合併單次執行**：同一回合若有多筆順序寫入（例如 `table.py act` 後補寫 `table.py note`，或幕末同時寫入 `memory.py record` 與 `clock`），**一律用 `&&` 串接在單一條 shell 指令中順序執行**（不可並行寫同一團檔，也不要拆成多次獨立工具呼叫）。
 
 Telegram 自動使用該聊天室的 `trpg/`。離線預設資料目錄：macOS/Linux 為 `~/.codex/data/ap-mystery-trpg-skill`，Windows 為 `%APPDATA%\ap-mystery-trpg-skill`，可用 `AP_MYSTERY_DATA_DIR` 或 `--data-dir` 覆蓋。
 
